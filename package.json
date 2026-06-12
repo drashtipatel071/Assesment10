@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
-  "name": "searchfilter-app",
-=======
   "name": "apibaseproduct-listing",
->>>>>>> 299fb121ab8fbac17b3fcf6abba82709f787b8e0
   "version": "0.1.0",
   "private": true,
   "dependencies": {
