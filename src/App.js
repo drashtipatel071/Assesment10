@@ -3,7 +3,6 @@ import Navbar from "./components/Navbar";
 import ProductList from "./components/ProductList";
 import Loader from "./components/Loader";
 import CartPage from "./components/CartPage";
-import HomePage from "./components/HomePage";
 import ContactPage from "./components/ContactPage";
 import { CartProvider } from "./context/CartContext";
 import "./App.css";
