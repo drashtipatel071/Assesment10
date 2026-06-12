@@ -1,144 +1,148 @@
-<<<<<<< HEAD
-// src/App.js
-
-import React, { useState, useEffect } from "react";
-import "./App.css";
-
-import Header from "./components/Header";
-import SearchBar from "./components/SearchBar";
-import FilterBar from "./components/FilterBar";
-import ProductList from "./components/ProductList";
-
-import productsData from "./data/products";
-
-export default function App() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [sort, setSort] = useState("");
-  const [filteredProducts, setFilteredProducts] = useState(productsData);
-
-  // Categories for Filter Dropdown
-  const categories = [
-    "All",
-    ...new Set(productsData.map((item) => item.category)),
-  ];
-
-  // Assignment Requirement: useEffect for filtering
-  useEffect(() => {
-    let filtered = [...productsData];
-
-    // SEARCH
-    filtered = filtered.filter((item) => {
-      const keyword = search.toLowerCase();
-
-      return (
-        item.title.toLowerCase().includes(keyword) ||
-        item.category.toLowerCase().includes(keyword)
-      );
-    });
-
-    // CATEGORY FILTER
-    if (category !== "All") {
-      filtered = filtered.filter(
-        (item) => item.category === category
-      );
-    }
-
-    // SORTING
-    if (sort === "low") {
-      filtered.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === "high") {
-      filtered.sort((a, b) => b.price - a.price);
-    }
-
-    if (sort === "rating") {
-      filtered.sort((a, b) => b.rating - a.rating);
-    }
-
-    setFilteredProducts(filtered);
-  }, [search, category, sort]);
-
-  return (
-    <div className="app">
-      <Header />
-
-      <div className="controls">
-        <SearchBar
-          search={search}
-          setSearch={setSearch}
-        />
-
-        <FilterBar
-=======
 import React, { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import ProductList from "./components/ProductList";
 import Loader from "./components/Loader";
 import CartPage from "./components/CartPage";
 import ContactPage from "./components/ContactPage";
+import HomePage from "./components/HomePage";
+import CustomDropdown from "./components/CustomDropdown";
+import ProductDetailsModal from "./components/ProductDetailsModal";
+import Toast from "./components/Toast";
 import { CartProvider } from "./context/CartContext";
+import { fetchProducts } from "./services/api";
 import "./App.css";
 
 export default function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState("");
 
-  // PAGE STATE
+  // ADVANCED STATES
   const [page, setPage] = useState("home");
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [toastMessage, setToastMessage] = useState("");
 
   useEffect(() => {
-    fetch("https://fakestoreapi.com/products")
-      .then((res) => res.json())
+    fetchProducts()
       .then((data) => {
         setProducts(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError("Failed to fetch products. Please try again later.");
         setLoading(false);
       });
   }, []);
 
+  const categoryOptions = [
+    { value: "all", label: "All Categories" },
+    { value: "men's clothing", label: "Men's Clothing" },
+    { value: "women's clothing", label: "Women's Clothing" },
+    { value: "electronics", label: "Electronics" },
+    { value: "jewelery", label: "Jewelry" }
+  ];
+
+  const sortOptions = [
+    { value: "", label: "Sort By" },
+    { value: "low", label: "Price: Low to High" },
+    { value: "high", label: "Price: High to Low" },
+    { value: "rating", label: "Rating: High to Low" }
+  ];
+
+  const triggerToast = (msg) => {
+    setToastMessage(""); // clear previous immediately
+    setTimeout(() => {
+      setToastMessage(msg);
+    }, 50);
+  };
+
   return (
     <CartProvider>
       <div className="app">
-        <Navbar
-          search={search}
-          setSearch={setSearch}
->>>>>>> 299fb121ab8fbac17b3fcf6abba82709f787b8e0
-          category={category}
-          setCategory={setCategory}
-          sort={sort}
-          setSort={setSort}
-<<<<<<< HEAD
-          categories={categories}
-        />
-      </div>
+        {/* Animated Background Bubbles */}
+        <div className="bg-bubbles">
+          <div className="bubble bubble-1"></div>
+          <div className="bubble bubble-2"></div>
+        </div>
 
-      <ProductList products={filteredProducts} />
-    </div>
-=======
+        <Navbar
           setPage={setPage}
+          currentPage={page}
         />
 
         {loading ? (
           <Loader />
+        ) : error ? (
+          <div className="error-container">
+            <h2>Error</h2>
+            <p>{error}</p>
+          </div>
         ) : page === "home" ? (
-          <ProductList
-            products={products}
-            search={search}
-            category={category}
-            sort={sort}
-          />
+          <>
+            <HomePage />
+            
+            {/* Search and Custom Dropdowns Filter Bar */}
+            <div className="search-filter-bar">
+              <div className="search-box-container">
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <span className="search-icon">🔍</span>
+              </div>
+              
+              <div className="filters-container">
+                <CustomDropdown
+                  options={categoryOptions}
+                  value={category}
+                  onChange={setCategory}
+                  placeholder="All Categories"
+                />
+
+                <CustomDropdown
+                  options={sortOptions}
+                  value={sort}
+                  onChange={setSort}
+                  placeholder="Sort By"
+                />
+              </div>
+            </div>
+
+            <ProductList
+              products={products}
+              search={search}
+              category={category}
+              sort={sort}
+              onViewDetails={setSelectedProduct}
+              onShowToast={triggerToast}
+            />
+          </>
         ) : page === "cart" ? (
-          <CartPage />
+          <CartPage onShowToast={triggerToast} />
         ) : (
           <ContactPage />
         )}
+
+        {/* Global Details Modal */}
+        <ProductDetailsModal
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
+          onShowToast={triggerToast}
+        />
+
+        {/* Global Toast Notification */}
+        <Toast
+          message={toastMessage}
+          onClose={() => setToastMessage("")}
+        />
       </div>
     </CartProvider>
->>>>>>> 299fb121ab8fbac17b3fcf6abba82709f787b8e0
   );
 }

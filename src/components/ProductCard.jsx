@@ -1,11 +1,25 @@
-<<<<<<< HEAD
-// src/components/ProductCard.jsx
-
 import React from "react";
+import { useCart } from "../context/CartContext";
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onViewDetails, onShowToast }) {
+  const { addToCart } = useCart();
+  
+  const ratingRate = product.rating && typeof product.rating === "object" 
+    ? product.rating.rate 
+    : (product.rating || 0);
+    
+  const stockStatus = product.stock || (product.id % 7 === 0 ? "Limited" : "In Stock");
+
+  const handleAddToCart = (e) => {
+    e.stopPropagation();
+    addToCart(product);
+    if (onShowToast) {
+      onShowToast(`Added "${product.title.slice(0, 20)}..." to cart!`);
+    }
+  };
+
   return (
-    <div className="card">
+    <div className="card" onClick={() => onViewDetails && onViewDetails(product)}>
       <div className="image-box">
         <img
           src={product.image}
@@ -13,13 +27,15 @@ export default function ProductCard({ product }) {
           loading="lazy"
         />
 
-        <span className="stock">
-          {product.stock}
+        <span className={`stock ${stockStatus.toLowerCase().replace(" ", "-")}`}>
+          {stockStatus}
         </span>
       </div>
 
       <div className="card-body">
-        <h2>{product.title}</h2>
+        <h2 title={product.title}>
+          {product.title.length > 40 ? `${product.title.slice(0, 40)}...` : product.title}
+        </h2>
 
         <span className="badge">
           {product.category}
@@ -27,35 +43,15 @@ export default function ProductCard({ product }) {
 
         <div className="card-info">
           <h3>
-            ${product.price.toLocaleString()}
+            ${Number(product.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </h3>
 
-          <p>⭐ {product.rating}</p>
+          <p>⭐ {ratingRate}</p>
         </div>
 
-        <button type="button">
-          View Product
+        <button type="button" onClick={handleAddToCart}>
+          Add to Cart
         </button>
-=======
-import React from "react";
-import { useCart } from "../context/CartContext";
-
-export default function ProductCard({ product }) {
-  const { addToCart } = useCart();
-
-  return (
-    <div className="card">
-      <div className="imgBox">
-        <img src={product.image} alt={product.title} />
-      </div>
-
-      <h3>{product.title.slice(0, 35)}...</h3>
-      <p className="category">{product.category}</p>
-
-      <div className="bottom">
-        <h4>$ {product.price}</h4>
-        <button onClick={() => addToCart(product)}>Add</button>
->>>>>>> 299fb121ab8fbac17b3fcf6abba82709f787b8e0
       </div>
     </div>
   );

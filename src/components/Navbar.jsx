@@ -1,66 +1,38 @@
 import React from "react";
 import { useCart } from "../context/CartContext";
 
-export default function Navbar({
-  search,
-  setSearch,
-  category,
-  setCategory,
-  sort,
-  setSort,
-  setPage,
-}) {
+export default function Navbar({ setPage, currentPage }) {
   const { cart } = useCart();
 
   return (
     <nav className="navbar">
-      <h2>🛒 ProShop</h2>
+      <div className="logo" onClick={() => setPage("home")}>
+        <span>🛒</span> ProShop
+      </div>
 
-      {/* SEARCH */}
-      <input
-        placeholder="Search products..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      {/* NAVIGATION BUTTONS */}
       <div className="navLinks">
-        <button onClick={() => setPage("home")}>
+        <button
+          className={currentPage === "home" ? "active" : ""}
+          onClick={() => setPage("home")}
+        >
           🏠 Home
         </button>
 
-        <button onClick={() => setPage("contact")}>
+        <button
+          className={currentPage === "contact" ? "active" : ""}
+          onClick={() => setPage("contact")}
+        >
           📞 Contact
         </button>
 
-    
-      </div>
-
-      {/* CATEGORY */}
-      <select
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-      >
-        <option value="all">All</option>
-        <option value="men's clothing">Men</option>
-        <option value="women's clothing">Women</option>
-        <option value="electronics">Electronics</option>
-        <option value="jewelery">Jewelry</option>
-      </select>
-
-      {/* SORT */}
-      <select
-        value={sort}
-        onChange={(e) => setSort(e.target.value)}
-      >
-        <option value="">Sort</option>
-        <option value="low">Low → High</option>
-        <option value="high">High → Low</option>
-      </select>
-
-      <button onClick={() => setPage("cart")}>
-          🛒 Cart ({cart.length})
+        <button
+          className={`cartBtn ${currentPage === "cart" ? "active" : ""}`}
+          onClick={() => setPage("cart")}
+        >
+          🛒 Cart
+          {cart.length > 0 && <span className="cartBadge">{cart.length}</span>}
         </button>
+      </div>
     </nav>
   );
 }
